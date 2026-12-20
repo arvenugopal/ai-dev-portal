@@ -1,0 +1,17 @@
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: sample-enterprise-catalog
+  description: Root catalog location for ai-dev-portal groups, systems, components, APIs, and templates
+spec:
+  targets:
+    - ./groups.yaml
+    - ./systems.yaml
+    - ./apis.yaml
+    - ./components/portal-backend.yaml
+    - ./components/payments-ledger-api.yaml
+    - ./components/customer-onboarding-svc.yaml
+    - ./components/fraud-scoring-worker.yaml
+    - ../templates/python-fastapi/template.yaml
+    - ../templates/java-spring/template.yaml
+    - ../templates/node-express/template.yaml

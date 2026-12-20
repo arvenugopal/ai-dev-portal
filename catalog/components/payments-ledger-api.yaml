@@ -1,0 +1,20 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: payments-ledger-api
+  description: Synthetic Java Spring Boot ledger API deployed to AWS EKS via CodePipeline V2 and Helm
+  annotations:
+    cloud-control-plane.io/cloud: aws
+    cloud-control-plane.io/cost-center: cc-payments-101
+    ai-dev-portal.io/pipeline-provider: aws-codepipeline
+    ai-dev-portal.io/pipeline-id: payments-ledger-api-codepipeline
+    ai-dev-portal.io/slo-target: "99.99%"
+    ai-dev-portal.io/autonomy-mode: CRAWL
+    ai-dev-portal.io/risk-tier: critical
+spec:
+  type: service
+  lifecycle: production
+  owner: payments-team
+  system: payments-platform
+  providesApis:
+    - payments-ledger-openapi

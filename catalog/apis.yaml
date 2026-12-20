@@ -1,0 +1,85 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: autonomy-policy-api
+  description: REST API storing per-component CRAWL/WALK/RUN autonomy modes and evaluating action risk tiers
+spec:
+  type: openapi
+  lifecycle: production
+  owner: platform-team
+  system: ai-dev-portal
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: AI Dev Portal Autonomy API
+      version: 1.0.0
+    paths:
+      /api/autonomy/entities/{kind}/{namespace}/{name}:
+        get:
+          summary: Fetch component autonomy tier and budget policy
+          responses:
+            "200":
+              description: Autonomy policy object
+        put:
+          summary: Update component autonomy tier with audit log entry
+          responses:
+            "200":
+              description: Updated autonomy policy
+      /api/autonomy/evaluate:
+        post:
+          summary: Evaluate whether an AI action is allowed, needs_approval, or denied
+          responses:
+            "200":
+              description: Policy evaluation verdict
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: dora-metrics-api
+  description: REST API exposing DORA delivery metrics and AI acceptance/cost analytics across AWS, Azure, and GCP
+spec:
+  type: openapi
+  lifecycle: production
+  owner: platform-team
+  system: ai-dev-portal
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: AI Dev Portal DORA & AI Metrics API
+      version: 1.0.0
+    paths:
+      /api/dora/summary:
+        get:
+          summary: Compute lead time, deploy frequency, CFR, MTTR, and AI ROI
+          responses:
+            "200":
+              description: Aggregated metrics payload
+      /api/dora/incidents:
+        post:
+          summary: Ingest deployment incident webhook payload
+          responses:
+            "201":
+              description: Incident recorded
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: payments-ledger-openapi
+  description: Sample ledger service OpenAPI contract
+spec:
+  type: openapi
+  lifecycle: production
+  owner: payments-team
+  system: payments-platform
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: Sample Payments Ledger API
+      version: 1.0.0
+    paths:
+      /v1/ledger/health:
+        get:
+          summary: Health probe
+          responses:
+            "200":
+              description: OK

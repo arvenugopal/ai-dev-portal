@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: customer-onboarding-svc
+  description: Synthetic Python FastAPI onboarding service deployed to GCP GKE via Cloud Build and Cloud Deploy
+  annotations:
+    cloud-control-plane.io/cloud: gcp
+    cloud-control-plane.io/cost-center: cc-retail-204
+    ai-dev-portal.io/pipeline-provider: gcp-cloudbuild
+    ai-dev-portal.io/pipeline-id: customer-onboarding-clouddeploy
+    ai-dev-portal.io/slo-target: "99.9%"
+    ai-dev-portal.io/autonomy-mode: WALK
+    ai-dev-portal.io/risk-tier: medium
+spec:
+  type: service
+  lifecycle: production
+  owner: mobile-team
+  system: retail-banking

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: fraud-scoring-worker
+  description: Synthetic Node TypeScript streaming scorer deployed to Azure AKS via Azure Pipelines WIF
+  annotations:
+    cloud-control-plane.io/cloud: azure
+    cloud-control-plane.io/cost-center: cc-risk-302
+    ai-dev-portal.io/pipeline-provider: azure-pipelines
+    ai-dev-portal.io/pipeline-id: fraud-scoring-azure-pipeline
+    ai-dev-portal.io/slo-target: "99.95%"
+    ai-dev-portal.io/autonomy-mode: RUN
+    ai-dev-portal.io/risk-tier: low
+spec:
+  type: service
+  lifecycle: production
+  owner: payments-team
+  system: payments-platform

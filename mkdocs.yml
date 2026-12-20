@@ -1,0 +1,14 @@
+site_name: "AI Developer Portal"
+site_description: "Open-source Backstage-based AI software delivery portal for AWS, Azure, and GCP"
+
+nav:
+  - Home: index.md
+  - Architecture: ARCHITECTURE.md
+  - Architecture Decision Records:
+      - ADR-001 Backstage New Backend System: adr/ADR-001-backstage-new-backend-system.md
+      - ADR-002 DORA Metrics Source of Truth: adr/ADR-002-metrics-source-of-truth.md
+      - ADR-003 LiteLLM Model Gateway: adr/ADR-003-litellm-model-gateway.md
+  - Starter Issues: good-first-issues.md
+
+plugins:
+  - techdocs-core

@@ -1,0 +1,29 @@
+app:
+  title: AI Developer Portal (Offline Reference Demo)
+  baseUrl: http://localhost:7007
+
+backend:
+  baseUrl: http://localhost:7007
+  database:
+    client: sqlite
+    connection: ":memory:"
+
+techdocs:
+  builder: local
+  publisher:
+    type: local
+
+auth:
+  environment: development
+  providers:
+    guest:
+      dangerouslyAllowOutsideDevelopment: true
+
+aiDevPortal:
+  litellm:
+    baseUrl: http://litellm:4000
+    defaultModel: portal-default
+    providerMode: mock
+  cloudControlPlane:
+    baseUrl: http://localhost:8090
+    offlineFallback: true

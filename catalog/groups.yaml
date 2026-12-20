@@ -1,0 +1,82 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform-team
+  description: Core developer platform, golden paths, and multi-cloud CI/CD maintainers
+spec:
+  type: team
+  profile:
+    displayName: Platform Engineering
+    email: platform-team@example.org
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: payments-team
+  description: Payments ledger and settlement microservices engineering team
+spec:
+  type: team
+  profile:
+    displayName: Payments Engineering
+    email: payments-team@example.org
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: mobile-team
+  description: Customer onboarding and digital channel API team
+spec:
+  type: team
+  profile:
+    displayName: Digital Onboarding
+    email: mobile-team@example.org
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: security-approvers
+  description: AppSec and release governance approvers for critical risk tiers
+spec:
+  type: team
+  profile:
+    displayName: Security Governance
+    email: security-approvers@example.org
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: engineering-leaders
+  description: Engineering leadership reviewing DORA metrics and AI ROI
+spec:
+  type: team
+  profile:
+    displayName: Engineering Leadership
+    email: eng-leaders@example.org
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: dev-alex
+spec:
+  profile:
+    displayName: Alex Rivera (Sample Developer)
+    email: alex.rivera@example.org
+  memberOf:
+    - payments-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: lead-sam
+spec:
+  profile:
+    displayName: Sam Patel (Sample Tech Lead)
+    email: sam.patel@example.org
+  memberOf:
+    - platform-team
+    - security-approvers

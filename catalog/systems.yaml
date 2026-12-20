@@ -1,0 +1,26 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: ai-dev-portal
+  description: Open-source Backstage developer portal integrating AI assistance, autonomy governance, and DORA metrics
+spec:
+  owner: platform-team
+  domain: developer-productivity
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: payments-platform
+  description: Core synthetic settlement and transaction ledger services running on AWS and Azure
+spec:
+  owner: payments-team
+  domain: financial-services
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: retail-banking
+  description: Digital customer onboarding services running on GCP GKE
+spec:
+  owner: mobile-team
+  domain: customer-channels

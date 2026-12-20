@@ -1,0 +1,22 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ai-dev-portal-backend
+  description: Backstage new backend system hosting AI assistant, autonomy, DORA metrics, pipeline status, and cost plugins
+  annotations:
+    cloud-control-plane.io/cloud: aws
+    cloud-control-plane.io/cost-center: cc-platform-001
+    ai-dev-portal.io/pipeline-provider: aws-codepipeline
+    ai-dev-portal.io/pipeline-id: ai-dev-portal-eks-pipeline
+    ai-dev-portal.io/slo-target: "99.95%"
+    ai-dev-portal.io/autonomy-mode: WALK
+    ai-dev-portal.io/risk-tier: medium
+    backstage.io/techdocs-ref: dir:../..
+spec:
+  type: service
+  lifecycle: production
+  owner: platform-team
+  system: ai-dev-portal
+  providesApis:
+    - autonomy-policy-api
+    - dora-metrics-api

@@ -1,0 +1,101 @@
+app:
+  title: AI Developer Portal
+  baseUrl: http://localhost:3000
+
+organization:
+  name: Sample Engineering Organization
+
+backend:
+  baseUrl: http://localhost:7007
+  listen:
+    port: 7007
+  csp:
+    connect-src: ["'self'", "http:", "https:"]
+  cors:
+    origin: http://localhost:3000
+    methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+    credentials: true
+  database:
+    client: pg
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+      database: ${POSTGRES_DB}
+
+integrations:
+  github:
+    - host: github.com
+      token: ${GITHUB_TOKEN}
+
+proxy:
+  endpoints:
+    /cloud-control-plane:
+      target: ${CLOUD_CONTROL_PLANE_URL}
+      changeOrigin: true
+      allowedMethods: [GET, POST]
+
+techdocs:
+  builder: external
+  generator:
+    runIn: local
+  publisher:
+    type: awsS3
+    awsS3:
+      bucketName: ${TECHDOCS_BUCKET}
+      region: ${AWS_REGION}
+
+auth:
+  environment: development
+  providers:
+    github:
+      development:
+        clientId: ${GITHUB_CLIENT_ID}
+        clientSecret: ${GITHUB_CLIENT_SECRET}
+    microsoft:
+      development:
+        clientId: ${ENTRA_CLIENT_ID}
+        clientSecret: ${ENTRA_CLIENT_SECRET}
+        tenantId: ${ENTRA_TENANT_ID}
+    google:
+      development:
+        clientId: ${GOOGLE_CLIENT_ID}
+        clientSecret: ${GOOGLE_CLIENT_SECRET}
+
+permission:
+  enabled: true
+
+catalog:
+  rules:
+    - allow: [Component, System, API, Resource, Location, Template, Group, User]
+  locations:
+    - type: file
+      target: ./catalog/all.yaml
+  providers:
+    github:
+      sampleOrg:
+        organization: ${GITHUB_ORG}
+        catalogPath: "/catalog-info.yaml"
+        filters:
+          branch: main
+        schedule:
+          frequency: { minutes: 30 }
+          timeout: { minutes: 3 }
+
+aiDevPortal:
+  litellm:
+    baseUrl: ${LITELLM_BASE_URL}
+    apiKey: ${LITELLM_API_KEY}
+    defaultModel: portal-default
+    codeReviewModel: portal-code-review
+    fastModel: portal-fast
+    providerMode: ${AI_PROVIDER_MODE}
+  dora:
+    pollIntervalMinutes: 15
+    awsRegion: ${AWS_REGION}
+    azureOrganization: ${AZURE_DEVOPS_ORG}
+    gcpProjectId: ${GCP_PROJECT_ID}
+  cloudControlPlane:
+    baseUrl: ${CLOUD_CONTROL_PLANE_URL}
+    offlineFallback: true

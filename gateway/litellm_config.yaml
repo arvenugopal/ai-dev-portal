@@ -1,0 +1,47 @@
+model_list:
+  - model_name: portal-default
+    litellm_params:
+      model: bedrock/anthropic.claude-3-5-sonnet-20241022-v2:0
+      aws_region_name: us-east-1
+    model_info:
+      mode: chat
+      max_tokens: 4096
+
+  - model_name: portal-default
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      mode: chat
+      max_tokens: 4096
+
+  - model_name: portal-default
+    litellm_params:
+      model: ollama/llama3.1:8b
+      api_base: http://host.docker.internal:11434
+
+  - model_name: portal-code-review
+    litellm_params:
+      model: anthropic/claude-3-5-sonnet-latest
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  - model_name: portal-fast
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 2
+  timeout: 45
+  fallbacks:
+    - portal-code-review:
+        - portal-default
+    - portal-fast:
+        - portal-default
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  max_budget: 250.0
+  budget_duration: 30d
+  telemetry: false

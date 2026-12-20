@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.yarn/cache/
+.yarn/install-state.gz
+.yarn/unplugged/
+.pnp.*
+
+# Build outputs
+dist/
+dist-types/
+build/
+coverage/
+local-storage/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Testing & E2E artifacts
+playwright-report/
+test-results/
+blob-report/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Python / TechDocs / OS
+.venv/
+__pycache__/
+site/
+.DS_Store
+*.log
