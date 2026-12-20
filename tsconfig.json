@@ -14,7 +14,9 @@
     "rootDir": ".",
     "baseUrl": ".",
     "paths": {
-      "@ai-dev-portal/*": ["plugins/*/src", "packages/*/src"]
+      "@ai-dev-portal/plugin-*": ["plugins/*/src"],
+      "@ai-dev-portal/app": ["packages/app/src"],
+      "@ai-dev-portal/backend": ["packages/backend/src"]
     },
     "types": ["node", "jest"]
   },

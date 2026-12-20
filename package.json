@@ -12,8 +12,8 @@
     "plugins/*"
   ],
   "scripts": {
-    "start": "node packages/backend/dist/index.js",
-    "dev": "tsc -p tsconfig.json && node packages/backend/dist/index.js",
+    "start": "node dist/packages/backend/src/index.js",
+    "dev": "tsc -p tsconfig.json && node dist/packages/backend/src/index.js",
     "build": "tsc -p tsconfig.json",
     "tsc": "tsc --noEmit",
     "lint": "eslint --no-error-on-unmatched-pattern \"packages/**/*.ts\" \"packages/**/*.tsx\" \"plugins/**/*.ts\" \"plugins/**/*.tsx\" \"tests/**/*.ts\"",
@@ -46,7 +46,7 @@
     "@eslint/js": "^9.22.0",
     "@playwright/test": "^1.51.1",
     "@types/cors": "^2.8.17",
-    "@types/express": "^5.0.0",
+    "@types/express": "^4.17.21",
     "@types/jest": "^29.5.14",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.13.10",

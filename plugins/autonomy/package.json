@@ -1,0 +1,7 @@
+{
+  "name": "@ai-dev-portal/plugin-autonomy",
+  "version": "1.0.0",
+  "private": true,
+  "main": "../../dist/plugins/autonomy/src/index.js",
+  "types": "src/index.ts"
+}

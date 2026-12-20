@@ -1,0 +1,7 @@
+{
+  "name": "@ai-dev-portal/plugin-ai-assistant-backend",
+  "version": "1.0.0",
+  "private": true,
+  "main": "../../dist/plugins/ai-assistant-backend/src/index.js",
+  "types": "src/index.ts"
+}

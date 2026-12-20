@@ -1,0 +1,11 @@
+{
+  "name": "@ai-dev-portal/backend",
+  "version": "1.0.0",
+  "private": true,
+  "main": "../../dist/packages/backend/src/index.js",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc -p ../../tsconfig.json",
+    "test": "jest"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@ai-dev-portal/plugin-pipeline-status",
+  "version": "1.0.0",
+  "private": true,
+  "main": "../../dist/plugins/pipeline-status/src/index.js",
+  "types": "src/index.ts"
+}

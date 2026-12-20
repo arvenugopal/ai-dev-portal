@@ -1,0 +1,7 @@
+{
+  "name": "@ai-dev-portal/plugin-cost-card",
+  "version": "1.0.0",
+  "private": true,
+  "main": "../../dist/plugins/cost-card/src/index.js",
+  "types": "src/index.ts"
+}
