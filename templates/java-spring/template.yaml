@@ -1,0 +1,72 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: java-spring
+  title: Java Spring Boot Microservice (AWS / Azure / GCP)
+  description: Multi-cloud Spring Boot 3 Maven service with JUnit 5 tests, Dockerfile, Helm chart, Terraform, security scans, and native CI/CD
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - java
+    - spring-boot
+    - aws
+    - azure
+    - gcp
+spec:
+  owner: platform-team
+  type: service
+  parameters:
+    - title: Service Identity & Cloud Target
+      required: [name, cloud, owner, costCenter]
+      properties:
+        name:
+          title: Service Name
+          type: string
+          pattern: "^[a-z0-9-]+$"
+        description:
+          title: Description
+          type: string
+          default: Multi-cloud Spring Boot service
+        cloud:
+          title: Cloud Provider
+          type: string
+          enum: [aws, azure, gcp]
+          default: aws
+        awsDeployTarget:
+          title: AWS Deployment Variant (ignored on Azure/GCP)
+          type: string
+          enum: [eks-helm, ecs-codedeploy]
+          default: eks-helm
+        owner:
+          title: Owner Group
+          type: string
+          default: payments-team
+        costCenter:
+          title: Cost Center
+          type: string
+          default: cc-payments-101
+        autonomyMode:
+          title: Initial AI Autonomy Tier
+          type: string
+          enum: [CRAWL, WALK, RUN]
+          default: CRAWL
+        riskTier:
+          title: Risk Tier
+          type: string
+          enum: [low, medium, critical]
+          default: medium
+  steps:
+    - id: fetch-skeleton
+      name: Render Spring Boot Skeleton
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+          cloud: ${{ parameters.cloud }}
+          awsDeployTarget: ${{ parameters.awsDeployTarget }}
+          owner: ${{ parameters.owner }}
+          costCenter: ${{ parameters.costCenter }}
+          autonomyMode: ${{ parameters.autonomyMode }}
+          riskTier: ${{ parameters.riskTier }}

@@ -1,0 +1,11 @@
+{
+  "name": "{{ values.name }}",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

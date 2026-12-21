@@ -1,0 +1,30 @@
+trigger:
+  - main
+pool:
+  vmImage: ubuntu-latest
+variables:
+  serviceName: "{{ values.name }}"
+  azureServiceConnection: "wif-aks-service-connection"
+stages:
+  - stage: BuildAndScan
+    jobs:
+      - job: NodeAndSecurity
+        steps:
+          - script: |
+              npm --prefix app ci && npm --prefix app test
+              semgrep --config auto --error app/
+              trivy fs --severity HIGH,CRITICAL --exit-code 1 app/
+              checkov -d infra/
+              docker build -t "sampleacr.azurecr.io/$(serviceName):$(Build.BuildId)" app/
+              trivy image --format spdx-json --output sbom.spdx.json "sampleacr.azurecr.io/$(serviceName):$(Build.BuildId)"
+              cosign sign --yes "sampleacr.azurecr.io/$(serviceName):$(Build.BuildId)"
+  - stage: DeployProd
+    dependsOn: BuildAndScan
+    jobs:
+      - deployment: HelmProd
+        environment: prod
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: helm upgrade --install $(serviceName) ./chart --namespace prod

@@ -1,0 +1,13 @@
+replicaCount: 2
+image:
+  repository: sample-registry/{{ values.name }}
+  tag: latest
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+labels:
+  owner: {{ values.owner }}
+  costCenter: {{ values.costCenter }}
+  cloud: {{ values.cloud }}

@@ -1,0 +1,73 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: node-express
+  title: Node.js TypeScript Express Service (AWS / Azure / GCP)
+  description: Multi-cloud Node.js Express TypeScript service with Jest tests, Dockerfile, Helm chart, Terraform, security scans, and native CI/CD
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - nodejs
+    - typescript
+    - express
+    - aws
+    - azure
+    - gcp
+spec:
+  owner: platform-team
+  type: service
+  parameters:
+    - title: Service Identity & Cloud Target
+      required: [name, cloud, owner, costCenter]
+      properties:
+        name:
+          title: Service Name
+          type: string
+          pattern: "^[a-z0-9-]+$"
+        description:
+          title: Description
+          type: string
+          default: Multi-cloud Node Express TypeScript service
+        cloud:
+          title: Cloud Provider
+          type: string
+          enum: [aws, azure, gcp]
+          default: azure
+        awsDeployTarget:
+          title: AWS Deployment Variant (ignored on Azure/GCP)
+          type: string
+          enum: [eks-helm, ecs-codedeploy]
+          default: eks-helm
+        owner:
+          title: Owner Group
+          type: string
+          default: mobile-team
+        costCenter:
+          title: Cost Center
+          type: string
+          default: cc-risk-302
+        autonomyMode:
+          title: Initial AI Autonomy Tier
+          type: string
+          enum: [CRAWL, WALK, RUN]
+          default: WALK
+        riskTier:
+          title: Risk Tier
+          type: string
+          enum: [low, medium, critical]
+          default: low
+  steps:
+    - id: fetch-skeleton
+      name: Render Node Express Skeleton
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+          cloud: ${{ parameters.cloud }}
+          awsDeployTarget: ${{ parameters.awsDeployTarget }}
+          owner: ${{ parameters.owner }}
+          costCenter: ${{ parameters.costCenter }}
+          autonomyMode: ${{ parameters.autonomyMode }}
+          riskTier: ${{ parameters.riskTier }}

@@ -1,0 +1,24 @@
+steps:
+  - id: maven-test
+    name: maven:3.9-eclipse-temurin-21
+    args: ["mvn", "-f", "app/pom.xml", "test"]
+  - id: semgrep-and-checkov
+    name: python:3.12-slim
+    entrypoint: sh
+    args: ["-c", "pip install semgrep checkov && semgrep --config auto --error app/ && checkov -d infra/"]
+  - id: osv-scanner
+    name: ghcr.io/google/osv-scanner:latest
+    args: ["-r", "app/pom.xml"]
+  - id: build-and-scan
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/apps/{{ values.name }}:${SHORT_SHA}", "app/"]
+  - id: trivy-sbom
+    name: aquasec/trivy:latest
+    entrypoint: sh
+    args: ["-c", "trivy image --severity CRITICAL --exit-code 1 ${_REGION}-docker.pkg.dev/${PROJECT_ID}/apps/{{ values.name }}:${SHORT_SHA} && trivy image --format spdx-json --output sbom.spdx.json ${_REGION}-docker.pkg.dev/${PROJECT_ID}/apps/{{ values.name }}:${SHORT_SHA}"]
+  - id: sign-and-deploy
+    name: gcr.io/projectsigstore/cosign:v2.4.1
+    entrypoint: sh
+    args: ["-c", "docker push ${_REGION}-docker.pkg.dev/${PROJECT_ID}/apps/{{ values.name }}:${SHORT_SHA} && cosign sign --yes ${_REGION}-docker.pkg.dev/${PROJECT_ID}/apps/{{ values.name }}:${SHORT_SHA}"]
+substitutions:
+  _REGION: us-central1

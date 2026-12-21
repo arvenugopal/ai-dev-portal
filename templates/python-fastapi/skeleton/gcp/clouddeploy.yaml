@@ -1,0 +1,35 @@
+apiVersion: deploy.cloud.google.com/v1
+kind: DeliveryPipeline
+metadata:
+  name: {{ values.name }}-pipeline
+description: Continuous delivery pipeline for {{ values.name }} on GKE
+serialPipeline:
+  stages:
+    - targetId: dev
+      profiles: []
+    - targetId: stage
+      profiles: []
+    - targetId: prod
+      profiles: []
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: dev
+gke:
+  cluster: projects/sample-gcp-project/locations/us-central1/clusters/gke-dev
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: stage
+gke:
+  cluster: projects/sample-gcp-project/locations/us-central1/clusters/gke-stage
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: prod
+requireApproval: true
+gke:
+  cluster: projects/sample-gcp-project/locations/us-central1/clusters/gke-prod

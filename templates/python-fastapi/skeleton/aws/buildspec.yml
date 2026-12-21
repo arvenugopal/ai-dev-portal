@@ -1,0 +1,28 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - pip install -r app/requirements.txt semgrep checkov
+      - curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+  pre_build:
+    commands:
+      - pytest app/test_main.py
+      - semgrep --config auto --error app/
+      - trivy fs --severity HIGH,CRITICAL --exit-code 1 app/
+      - checkov -d infra/
+  build:
+    commands:
+      - IMAGE_URI="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/{{ values.name }}:${CODEBUILD_RESOLVED_SOURCE_VERSION}"
+      - docker build -t "$IMAGE_URI" app/
+      - trivy image --severity CRITICAL --exit-code 1 "$IMAGE_URI"
+      - trivy image --format spdx-json --output sbom.spdx.json "$IMAGE_URI"
+      - docker push "$IMAGE_URI"
+      - cosign sign --yes "$IMAGE_URI"
+      - echo "Pushed and signed $IMAGE_URI for {{ values.awsDeployTarget }}"
+artifacts:
+  files:
+    - sbom.spdx.json
+    - chart/**/*

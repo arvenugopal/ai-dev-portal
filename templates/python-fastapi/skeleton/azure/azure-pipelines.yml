@@ -1,0 +1,65 @@
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  serviceName: "{{ values.name }}"
+  azureServiceConnection: "wif-aks-service-connection"
+  acrName: "sampleportalacr.azurecr.io"
+
+stages:
+  - stage: BuildAndScan
+    displayName: Build, Unit Tests, SAST, Dep & IaC Scans
+    jobs:
+      - job: TestAndScan
+        steps:
+          - script: |
+              pip install -r app/requirements.txt semgrep checkov
+              pytest app/test_main.py
+              semgrep --config auto --error app/
+              trivy fs --severity HIGH,CRITICAL --exit-code 1 app/
+              checkov -d infra/
+            displayName: Run pytest, Semgrep, Trivy FS, and Checkov
+          - script: |
+              IMAGE="$(acrName)/$(serviceName):$(Build.BuildId)"
+              docker build -t "$IMAGE" app/
+              trivy image --severity CRITICAL --exit-code 1 "$IMAGE"
+              trivy image --format spdx-json --output sbom.spdx.json "$IMAGE"
+              docker push "$IMAGE"
+              cosign sign --yes "$IMAGE"
+            displayName: Build Image, Trivy Scan, SBOM, Push ACR & Cosign
+
+  - stage: DeployDev
+    dependsOn: BuildAndScan
+    jobs:
+      - deployment: HelmDev
+        environment: dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: helm upgrade --install $(serviceName) ./chart --namespace dev --create-namespace
+
+  - stage: DeployStage
+    dependsOn: DeployDev
+    jobs:
+      - deployment: HelmStage
+        environment: stage
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: helm upgrade --install $(serviceName) ./chart --namespace stage --create-namespace
+
+  - stage: DeployProd
+    dependsOn: DeployStage
+    jobs:
+      - deployment: HelmProd
+        environment: prod
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: helm upgrade --install $(serviceName) ./chart --namespace prod --create-namespace

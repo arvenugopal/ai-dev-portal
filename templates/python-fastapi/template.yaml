@@ -1,0 +1,83 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: python-fastapi
+  title: Python FastAPI Microservice (AWS / Azure / GCP)
+  description: Multi-cloud Python 3.12 FastAPI service with pytest, Dockerfile, Helm chart, Terraform, security gates, and native cloud CI/CD
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - python
+    - fastapi
+    - aws
+    - azure
+    - gcp
+spec:
+  owner: platform-team
+  type: service
+  parameters:
+    - title: Service Identity & Cloud Target
+      required: [name, cloud, owner, costCenter]
+      properties:
+        name:
+          title: Service Name
+          type: string
+          pattern: "^[a-z0-9-]+$"
+        description:
+          title: Description
+          type: string
+          default: Multi-cloud FastAPI microservice
+        cloud:
+          title: Cloud Provider
+          type: string
+          enum: [aws, azure, gcp]
+          default: gcp
+        awsDeployTarget:
+          title: AWS Deployment Variant (ignored on Azure/GCP)
+          type: string
+          enum: [eks-helm, ecs-codedeploy]
+          default: eks-helm
+        environments:
+          title: Environments
+          type: array
+          default: [dev, stage, prod]
+          items:
+            type: string
+        owner:
+          title: Owner Group
+          type: string
+          default: platform-team
+        costCenter:
+          title: Cost Center
+          type: string
+          default: cc-platform-001
+        autonomyMode:
+          title: Initial AI Autonomy Tier
+          type: string
+          enum: [CRAWL, WALK, RUN]
+          default: WALK
+        riskTier:
+          title: Risk Tier
+          type: string
+          enum: [low, medium, critical]
+          default: medium
+  steps:
+    - id: fetch-skeleton
+      name: Render Golden-Path Skeleton
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+          cloud: ${{ parameters.cloud }}
+          awsDeployTarget: ${{ parameters.awsDeployTarget }}
+          owner: ${{ parameters.owner }}
+          costCenter: ${{ parameters.costCenter }}
+          autonomyMode: ${{ parameters.autonomyMode }}
+          riskTier: ${{ parameters.riskTier }}
+    - id: register
+      name: Register in Backstage Catalog & Autonomy Store
+      action: catalog:register
+      input:
+        catalogInfoUrl: https://github.com/sample-org/${{ parameters.name }}/blob/main/catalog-info.yaml

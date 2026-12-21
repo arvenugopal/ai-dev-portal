@@ -1,0 +1,63 @@
+steps:
+  - id: test-and-semgrep
+    name: python:3.12-slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        pip install -r app/requirements.txt semgrep checkov
+        pytest app/test_main.py
+        semgrep --config auto --error app/
+        checkov -d infra/
+
+  - id: osv-dep-scan
+    name: ghcr.io/google/osv-scanner:latest
+    args: ["-r", "app/"]
+
+  - id: build-image
+    name: gcr.io/cloud-builders/docker
+    args:
+      [
+        "build",
+        "-t",
+        "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/{{ values.name }}:${SHORT_SHA}",
+        "app/",
+      ]
+
+  - id: trivy-image-and-sbom
+    name: aquasec/trivy:latest
+    entrypoint: sh
+    args:
+      - -c
+      - |
+        IMAGE="${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/{{ values.name }}:${SHORT_SHA}"
+        trivy image --severity CRITICAL --exit-code 1 "$IMAGE"
+        trivy image --format spdx-json --output sbom.spdx.json "$IMAGE"
+
+  - id: push-and-cosign
+    name: gcr.io/projectsigstore/cosign:v2.4.1
+    entrypoint: sh
+    args:
+      - -c
+      - |
+        IMAGE="${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/{{ values.name }}:${SHORT_SHA}"
+        docker push "$IMAGE"
+        cosign sign --yes "$IMAGE"
+
+  - id: create-cloud-deploy-release
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      [
+        "deploy",
+        "releases",
+        "create",
+        "rel-${SHORT_SHA}",
+        "--delivery-pipeline={{ values.name }}-pipeline",
+        "--region=${_REGION}",
+        "--skaffold-file=gcp/skaffold.yaml",
+      ]
+
+substitutions:
+  _REGION: us-central1
+  _REPO: apps

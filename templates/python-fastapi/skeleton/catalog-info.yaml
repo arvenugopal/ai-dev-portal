@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: {{ values.name }}
+  description: "{{ values.description }}"
+  annotations:
+    cloud-control-plane.io/cloud: {{ values.cloud }}
+    cloud-control-plane.io/cost-center: {{ values.costCenter }}
+    ai-dev-portal.io/pipeline-provider: {% if values.cloud == 'aws' %}aws-codepipeline{% elif values.cloud == 'azure' %}azure-pipelines{% else %}gcp-cloudbuild{% endif %}
+    ai-dev-portal.io/pipeline-id: {{ values.name }}-{{ values.cloud }}-pipeline
+    ai-dev-portal.io/slo-target: "{{ values.sloTarget }}"
+    ai-dev-portal.io/autonomy-mode: {{ values.autonomyMode }}
+    ai-dev-portal.io/risk-tier: {{ values.riskTier }}
+spec:
+  type: service
+  lifecycle: production
+  owner: {{ values.owner }}
+  system: digital-platform

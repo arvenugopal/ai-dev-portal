@@ -1,0 +1,23 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      java: corretto21
+    commands:
+      - pip install semgrep checkov
+      - curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+  pre_build:
+    commands:
+      - mvn -f app/pom.xml test
+      - semgrep --config auto --error app/
+      - trivy fs --severity HIGH,CRITICAL --exit-code 1 app/
+      - checkov -d infra/
+  build:
+    commands:
+      - IMAGE_URI="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/{{ values.name }}:${CODEBUILD_RESOLVED_SOURCE_VERSION}"
+      - docker build -t "$IMAGE_URI" app/
+      - trivy image --severity CRITICAL --exit-code 1 "$IMAGE_URI"
+      - trivy image --format spdx-json --output sbom.spdx.json "$IMAGE_URI"
+      - docker push "$IMAGE_URI"
+      - cosign sign --yes "$IMAGE_URI"

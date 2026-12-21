@@ -1,0 +1,7 @@
+replicaCount: 2
+image:
+  repository: sample-registry/{{ values.name }}
+  tag: latest
+service:
+  port: 80
+  targetPort: 3000

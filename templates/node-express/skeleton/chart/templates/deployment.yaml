@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ values.name }}
+spec:
+  replicas: {% raw %}{{ .Values.replicaCount }}{% endraw %}
+  selector:
+    matchLabels:
+      app: {{ values.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ values.name }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: app
+          image: "{% raw %}{{ .Values.image.repository }}:{{ .Values.image.tag }}{% endraw %}"
+          ports:
+            - containerPort: 3000
+          securityContext:
+            allowPrivilegeEscalation: false
