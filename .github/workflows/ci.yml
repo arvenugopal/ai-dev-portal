@@ -1,0 +1,74 @@
+name: ai-dev-portal CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-build-jest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run tsc
+      - run: npm run build
+      - run: npm test
+
+  playwright-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  terraform-tflint-checkov:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+          terraform_wrapper: false
+      - uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: v0.54.0
+      - name: Terraform fmt and validate
+        run: |
+          terraform fmt -check -recursive infra pipelines/aws/terraform
+          for dir in infra/modules/common infra/aws infra/azure infra/gcp pipelines/aws/terraform; do
+            echo "Validating $dir"
+            terraform -chdir="$dir" init -backend=false
+            terraform -chdir="$dir" validate
+          done
+      - name: TFLint recursive check
+        run: tflint --recursive infra
+      - name: Checkov IaC security scan
+        run: |
+          python3 -m pip install --upgrade checkov
+          checkov -d infra -d pipelines/aws/terraform --framework terraform --quiet
+
+  compose-and-helm-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Validate Docker Compose config
+        run: docker compose -f deploy/docker-compose.yml config --quiet
+      - name: Lint Helm chart and overlays
+        run: |
+          helm lint deploy/helm/ai-dev-portal
+          helm template ai-dev-portal deploy/helm/ai-dev-portal -f deploy/helm/ai-dev-portal/values-aws.yaml > /dev/null
+          helm template ai-dev-portal deploy/helm/ai-dev-portal -f deploy/helm/ai-dev-portal/values-azure.yaml > /dev/null
+          helm template ai-dev-portal deploy/helm/ai-dev-portal -f deploy/helm/ai-dev-portal/values-gcp.yaml > /dev/null

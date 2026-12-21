@@ -1,13 +1,13 @@
 import React from "react";
-import { AiAssistantPanel } from "@ai-dev-portal/plugin-ai-assistant";
-import type { AiActionRecord } from "@ai-dev-portal/plugin-ai-assistant-backend";
-import { AutonomyCard } from "@ai-dev-portal/plugin-autonomy";
-import type { AutonomyPolicyRecord } from "@ai-dev-portal/plugin-autonomy-backend";
-import { CostCard, type ServiceCostSummary } from "@ai-dev-portal/plugin-cost-card";
-import { DoraMetricsCard } from "@ai-dev-portal/plugin-dora-metrics";
-import type { DoraSummary } from "@ai-dev-portal/plugin-dora-metrics-backend";
-import { PipelineStatusCard } from "@ai-dev-portal/plugin-pipeline-status";
-import type { PipelineRunRecord } from "@ai-dev-portal/plugin-pipeline-status-backend";
+import { AiAssistantPanel } from "../../../plugins/ai-assistant/src";
+import type { AiActionRecord } from "../../../plugins/ai-assistant-backend/src";
+import { AutonomyCard } from "../../../plugins/autonomy/src";
+import type { AutonomyPolicyRecord } from "../../../plugins/autonomy-backend/src";
+import { CostCard, type ServiceCostSummary } from "../../../plugins/cost-card/src";
+import { DoraMetricsCard } from "../../../plugins/dora-metrics/src";
+import type { DoraSummary } from "../../../plugins/dora-metrics-backend/src";
+import { PipelineStatusCard } from "../../../plugins/pipeline-status/src";
+import type { PipelineRunRecord } from "../../../plugins/pipeline-status-backend/src";
 
 export interface PortalEntityViewProps {
   entityRef: string;

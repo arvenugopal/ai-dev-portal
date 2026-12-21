@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ai-dev-portal
+description: Multi-cloud Backstage AI Developer Portal Helm chart for AWS EKS, Azure AKS, and GCP GKE
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

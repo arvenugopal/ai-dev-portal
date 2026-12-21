@@ -8,23 +8,23 @@ import {
   AiAssistantService,
   createAiAssistantRouter,
   createBackstageAiAssistantPlugin,
-} from "@ai-dev-portal/plugin-ai-assistant-backend";
+} from "../../../plugins/ai-assistant-backend/src";
 import {
   AutonomyService,
   createAutonomyRouter,
   createBackstageAutonomyPlugin,
-} from "@ai-dev-portal/plugin-autonomy-backend";
-import { createCostCardRouter } from "@ai-dev-portal/plugin-cost-card";
+} from "../../../plugins/autonomy-backend/src";
+import { createCostCardRouter } from "../../../plugins/cost-card/src";
 import {
   DoraMetricsService,
   createBackstageDoraMetricsPlugin,
   createDoraMetricsRouter,
-} from "@ai-dev-portal/plugin-dora-metrics-backend";
+} from "../../../plugins/dora-metrics-backend/src";
 import {
   PipelineStatusService,
   createBackstagePipelineStatusPlugin,
   createPipelineStatusRouter,
-} from "@ai-dev-portal/plugin-pipeline-status-backend";
+} from "../../../plugins/pipeline-status-backend/src";
 import { attachIdentityMiddleware, listConfiguredOidcProviders } from "./auth/oidc";
 import { PortalPermissionPolicy } from "./permissions/policy";
 import { resolveRepoRoot, seedPortalCatalogAndTelemetry } from "./services/catalogLoader";

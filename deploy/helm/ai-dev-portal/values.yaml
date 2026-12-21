@@ -1,0 +1,33 @@
+replicaCount: 2
+
+image:
+  repository: sample-registry/ai-dev-portal
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 7007
+
+serviceAccount:
+  create: true
+  name: ai-dev-portal
+  annotations: {}
+
+ingress:
+  enabled: true
+  className: nginx
+  host: portal.example.org
+  tlsSecretName: portal-tls-cert
+  annotations: {}
+
+externalSecrets:
+  enabled: true
+  secretStoreName: cloud-secret-store
+  secretStoreKind: ClusterSecretStore
+
+env:
+  AI_PROVIDER_MODE: live
+  STORAGE_MODE: postgres
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318

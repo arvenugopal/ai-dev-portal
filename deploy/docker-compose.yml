@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-backstage}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-backstage_local_dev_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-ai_dev_portal}
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-backstage} -d $${POSTGRES_DB:-ai_dev_portal}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  otel-collector:
+    image: otel/opentelemetry-collector:0.114.0
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ../gateway/otel-collector-config.yaml:/etc/otel/config.yaml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-local-mock-key}
+    volumes:
+      - ../gateway/litellm_config.yaml:/app/config.yaml:ro
+    ports:
+      - "4000:4000"
+
+  ai-dev-portal:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 7007
+      AI_PROVIDER_MODE: ${AI_PROVIDER_MODE:-mock}
+      STORAGE_MODE: postgres
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-backstage}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-backstage_local_dev_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-ai_dev_portal}
+      LITELLM_BASE_URL: http://litellm:4000
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      CLOUD_CONTROL_PLANE_URL: ${CLOUD_CONTROL_PLANE_URL:-http://host.docker.internal:8090}
+    ports:
+      - "7007:7007"
