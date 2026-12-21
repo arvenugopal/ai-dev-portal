@@ -22,12 +22,32 @@ interface SqliteDb {
   close(): void;
 }
 
-function toPgPlaceholders(sql: string): string {
+export function toPgPlaceholders(sql: string): string {
   let index = 0;
-  return sql.replace(/\?/g, () => {
-    index += 1;
-    return `$${index}`;
-  });
+  let inSingleQuote = false;
+  let out = "";
+
+  for (let i = 0; i < sql.length; i += 1) {
+    const ch = sql[i];
+    if (ch === "'") {
+      out += ch;
+      if (inSingleQuote && sql[i + 1] === "'") {
+        out += "'";
+        i += 1;
+      } else {
+        inSingleQuote = !inSingleQuote;
+      }
+      continue;
+    }
+    if (ch === "?" && !inSingleQuote) {
+      index += 1;
+      out += `$${index}`;
+      continue;
+    }
+    out += ch;
+  }
+
+  return out;
 }
 
 class SqliteAdapter implements DatabaseClient {
