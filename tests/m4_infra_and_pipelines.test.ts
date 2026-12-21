@@ -62,14 +62,14 @@ describe("Milestone 4: Multi-Cloud Terraform & Portal Native CI/CD", () => {
       expect(openCount).toBe(closeCount);
     }
 
-    expect(fs.readFileSync(path.join(ROOT, "infra/aws/main.tf"), "utf8")).toContain(
-      "endpoint_public_access  = false",
+    expect(fs.readFileSync(path.join(ROOT, "infra/aws/main.tf"), "utf8")).toMatch(
+      /endpoint_public_access\s*=\s*false/,
     );
-    expect(fs.readFileSync(path.join(ROOT, "infra/azure/main.tf"), "utf8")).toContain(
-      "private_cluster_enabled = true",
+    expect(fs.readFileSync(path.join(ROOT, "infra/azure/main.tf"), "utf8")).toMatch(
+      /private_cluster_enabled\s*=\s*true/,
     );
-    expect(fs.readFileSync(path.join(ROOT, "infra/gcp/main.tf"), "utf8")).toContain(
-      'value = "error"',
+    expect(fs.readFileSync(path.join(ROOT, "infra/gcp/main.tf"), "utf8")).toMatch(
+      /value\s*=\s*"error"/,
     );
   });
 });

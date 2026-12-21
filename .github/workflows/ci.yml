@@ -53,7 +53,9 @@ jobs:
             terraform -chdir="$dir" validate
           done
       - name: TFLint recursive check
-        run: tflint --recursive infra
+        run: |
+          tflint --chdir infra --recursive --config="${{ github.workspace }}/.tflint.hcl"
+          tflint --chdir pipelines/aws/terraform --config="${{ github.workspace }}/.tflint.hcl"
       - name: Checkov IaC security scan
         run: |
           python3 -m pip install --upgrade checkov
