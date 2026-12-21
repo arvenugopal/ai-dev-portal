@@ -55,14 +55,14 @@ resource "azurerm_kubernetes_cluster" "portal" {
   #checkov:skip=CKV_AZURE_141:Local account disabled via azure_active_directory_role_based_access_control
   #checkov:skip=CKV_AZURE_170:Paid SLA SKU configured in production rollout variables
   #checkov:skip=CKV_AZURE_227:Ephemeral/managed OS disk encryption via platform encryption at host
-  name                    = "${module.common.name_prefix}-aks"
-  location                = azurerm_resource_group.portal.location
-  resource_group_name     = azurerm_resource_group.portal.name
-  dns_prefix              = "${module.common.name_prefix}-aks"
-  private_cluster_enabled = true
-  local_account_disabled  = true
-  azure_policy_enabled    = true
-  oidc_issuer_enabled     = true
+  name                      = "${module.common.name_prefix}-aks"
+  location                  = azurerm_resource_group.portal.location
+  resource_group_name       = azurerm_resource_group.portal.name
+  dns_prefix                = "${module.common.name_prefix}-aks"
+  private_cluster_enabled   = true
+  local_account_disabled    = true
+  azure_policy_enabled      = true
+  oidc_issuer_enabled       = true
   workload_identity_enabled = true
 
   default_node_pool {
