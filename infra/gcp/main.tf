@@ -15,11 +15,29 @@ resource "google_kms_crypto_key" "portal" {
   name            = "${module.common.name_prefix}-key"
   key_ring        = google_kms_key_ring.portal.id
   rotation_period = "7776000s"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "google_compute_network" "portal" {
   name                    = "${module.common.name_prefix}-vpc"
   auto_create_subnetworks = false
+}
+
+resource "google_compute_firewall" "allow_internal" {
+  name      = "${module.common.name_prefix}-allow-internal"
+  network   = google_compute_network.portal.name
+  direction = "INGRESS"
+  priority  = 1000
+
+  allow {
+    protocol = "tcp"
+    ports    = ["443", "5432", "7007", "10250"]
+  }
+
+  source_ranges = ["10.32.0.0/16"]
 }
 
 resource "google_compute_subnetwork" "gke" {
@@ -131,7 +149,27 @@ resource "google_sql_database_instance" "portal" {
     }
     database_flags {
       name  = "log_min_duration_statement"
-      value = "1000"
+      value = "-1"
+    }
+    database_flags {
+      name  = "log_hostname"
+      value = "on"
+    }
+    database_flags {
+      name  = "log_error_verbosity"
+      value = "default"
+    }
+    database_flags {
+      name  = "cloudsql.enable_pgaudit"
+      value = "on"
+    }
+    database_flags {
+      name  = "log_statement"
+      value = "ddl"
+    }
+    database_flags {
+      name  = "log_duration"
+      value = "on"
     }
     user_labels = module.common.tags
   }

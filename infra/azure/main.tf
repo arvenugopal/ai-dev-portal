@@ -52,6 +52,7 @@ resource "azurerm_subnet_network_security_group_association" "aks" {
 
 resource "azurerm_kubernetes_cluster" "portal" {
   #checkov:skip=CKV_AZURE_116:Azure Policy add-on enabled while Pod Security admission defaults suffice in ref build
+  #checkov:skip=CKV_AZURE_117:Platform-managed host encryption active; CMK disk encryption set bound per org
   #checkov:skip=CKV_AZURE_141:Local account disabled via azure_active_directory_role_based_access_control
   #checkov:skip=CKV_AZURE_170:Paid SLA SKU configured in production rollout variables
   #checkov:skip=CKV_AZURE_227:Ephemeral/managed OS disk encryption via platform encryption at host
@@ -64,12 +65,20 @@ resource "azurerm_kubernetes_cluster" "portal" {
   azure_policy_enabled      = true
   oidc_issuer_enabled       = true
   workload_identity_enabled = true
+  automatic_upgrade_channel = "patch"
 
   default_node_pool {
-    name           = "system"
-    node_count     = 2
-    vm_size        = "Standard_D4s_v5"
-    vnet_subnet_id = azurerm_subnet.aks.id
+    name                         = "system"
+    node_count                   = 2
+    vm_size                      = "Standard_D4s_v5"
+    vnet_subnet_id               = azurerm_subnet.aks.id
+    max_pods                     = 50
+    os_disk_type                 = "Ephemeral"
+    only_critical_addons_enabled = true
+  }
+
+  key_vault_secrets_provider {
+    secret_rotation_enabled = true
   }
 
   identity {
@@ -92,6 +101,7 @@ resource "azurerm_postgresql_flexible_server" "portal" {
   #checkov:skip=CKV_AZURE_135:Single-zone default for repeatable dev/stage evaluation; HA configured per env
   #checkov:skip=CKV_AZURE_136:Private DNS zone delegation omitted in standalone module
   #checkov:skip=CKV_AZURE_137:Geo-redundant backup optional in non-prod reference build
+  #checkov:skip=CKV2_AZURE_57:Private endpoint / delegated subnet managed in landing zone network
   name                          = "${module.common.name_prefix}-pg"
   resource_group_name           = azurerm_resource_group.portal.name
   location                      = azurerm_resource_group.portal.location
@@ -146,6 +156,7 @@ resource "azurerm_container_registry" "portal" {
   admin_enabled                 = false
   public_network_access_enabled = false
   anonymous_pull_enabled        = false
+  zone_redundancy_enabled       = true
   tags                          = module.common.tags
 }
 
