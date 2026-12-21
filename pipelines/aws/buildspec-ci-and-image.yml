@@ -1,0 +1,28 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+    commands:
+      - npm ci
+      - npx playwright install --with-deps chromium
+  pre_build:
+    commands:
+      - npm run lint
+      - npm run tsc
+      - npm run build
+      - npm test
+      - npm run test:e2e
+  build:
+    commands:
+      - IMAGE_URI="${ECR_REPO}:${CODEBUILD_RESOLVED_SOURCE_VERSION}"
+      - docker build -t "$IMAGE_URI" .
+      - trivy image --severity CRITICAL --exit-code 1 "$IMAGE_URI"
+      - trivy image --format spdx-json --output portal-sbom.spdx.json "$IMAGE_URI"
+      - docker push "$IMAGE_URI"
+      - cosign sign --yes "$IMAGE_URI"
+artifacts:
+  files:
+    - portal-sbom.spdx.json
+    - deploy/helm/**/*

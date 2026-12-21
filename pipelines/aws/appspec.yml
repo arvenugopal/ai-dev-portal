@@ -1,0 +1,9 @@
+version: 0.0
+Resources:
+  - TargetService:
+      Type: AWS::ECS::Service
+      Properties:
+        TaskDefinition: "arn:aws:ecs:ap-southeast-1:111122223333:task-definition/ai-dev-portal:1"
+        LoadBalancerInfo:
+          ContainerName: "ai-dev-portal"
+          ContainerPort: 7007

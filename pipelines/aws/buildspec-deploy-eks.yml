@@ -1,0 +1,9 @@
+version: 0.2
+
+phases:
+  build:
+    commands:
+      - aws eks update-kubeconfig --name "${EKS_CLUSTER_NAME}" --region "${AWS_REGION}"
+      - helm upgrade --install ai-dev-portal deploy/helm/ai-dev-portal -f deploy/helm/ai-dev-portal/values-aws.yaml --namespace ai-dev-portal --create-namespace --set image.tag="${IMAGE_TAG}"
+      - kubectl rollout status deployment/ai-dev-portal -n ai-dev-portal --timeout=180s
+      - curl -fsSL "https://${PORTAL_HOST}/healthz"

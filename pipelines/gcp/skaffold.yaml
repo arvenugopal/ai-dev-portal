@@ -1,0 +1,11 @@
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: ai-dev-portal
+deploy:
+  helm:
+    releases:
+      - name: ai-dev-portal
+        chartPath: ../../deploy/helm/ai-dev-portal
+        valuesFiles:
+          - ../../deploy/helm/ai-dev-portal/values-gcp.yaml

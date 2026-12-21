@@ -1,0 +1,24 @@
+apiVersion: deploy.cloud.google.com/v1
+kind: DeliveryPipeline
+metadata:
+  name: ai-dev-portal-delivery
+description: Cloud Deploy pipeline delivering ai-dev-portal Helm release to GKE dev -> prod
+serialPipeline:
+  stages:
+    - targetId: dev
+    - targetId: prod
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: dev
+gke:
+  cluster: projects/sample-gcp-project/locations/asia-southeast1/clusters/ai-dev-portal-gcp-dev-gke
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: prod
+requireApproval: true
+gke:
+  cluster: projects/sample-gcp-project/locations/asia-southeast1/clusters/ai-dev-portal-gcp-prod-gke

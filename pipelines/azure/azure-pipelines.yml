@@ -1,0 +1,71 @@
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  acrLoginServer: "aidevportalacr.azurecr.io"
+  azureServiceConnection: "portal-wif-aks"
+
+stages:
+  - stage: ValidateAndE2E
+    displayName: Lint, Type Check, Unit Tests, Playwright E2E
+    jobs:
+      - job: TestPortal
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "24.x"
+          - script: |
+              npm ci
+              npx playwright install --with-deps chromium
+              npm run lint
+              npm run tsc
+              npm run build
+              npm test
+              npm run test:e2e
+            displayName: Run Portal Test & Playwright E2E Suite
+
+  - stage: ImageScanAndPush
+    dependsOn: ValidateAndE2E
+    jobs:
+      - job: BuildAndSign
+        steps:
+          - script: |
+              IMAGE="$(acrLoginServer)/ai-dev-portal:$(Build.BuildId)"
+              docker build -t "$IMAGE" .
+              trivy image --severity CRITICAL --exit-code 1 "$IMAGE"
+              trivy image --format spdx-json --output portal-sbom.spdx.json "$IMAGE"
+              docker push "$IMAGE"
+              cosign sign --yes "$IMAGE"
+            displayName: Docker Build, Trivy Scan, SBOM, Push ACR & Cosign
+
+  - stage: DeployDev
+    dependsOn: ImageScanAndPush
+    jobs:
+      - deployment: AksDev
+        environment: dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: |
+                    helm upgrade --install ai-dev-portal deploy/helm/ai-dev-portal \
+                      -f deploy/helm/ai-dev-portal/values-azure.yaml \
+                      --namespace ai-dev-portal --create-namespace
+
+  - stage: DeployProd
+    dependsOn: DeployDev
+    jobs:
+      - deployment: AksProd
+        environment: prod
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: |
+                    helm upgrade --install ai-dev-portal deploy/helm/ai-dev-portal \
+                      -f deploy/helm/ai-dev-portal/values-azure.yaml \
+                      --namespace ai-dev-portal --create-namespace
+                    curl -fsSL https://portal.example.org/healthz
